@@ -1,9 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'dart:convert';
 import 'package:livana/l10n/app_localizations.dart';
-
-import '../main.dart'; // For color constants
+import 'package:livana/theme/app_theme.dart';
+import 'package:livana/widgets/layout.dart';
 
 class ContactFormScreen extends StatefulWidget {
   const ContactFormScreen({super.key});
@@ -19,7 +20,7 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
   final _emailController = TextEditingController();
   final _subjectController = TextEditingController();
   final _messageController = TextEditingController();
-  bool _isSubmitting = false; // To disable button during submission
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
@@ -31,230 +32,183 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
     super.dispose();
   }
 
-  void _submitForm() async {
-    if (_formKey.currentState!.validate() && !_isSubmitting) {
-      setState(() {
-        _isSubmitting = true;
-      });
+  void _showMessage(String message, {bool isError = false}) {
+    final palette = context.palette;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-         SnackBar(
-            content: Text(AppLocalizations.of(context)!.submittingMessage), duration: Duration(seconds: 3)),
-      );
-
-      try {
-        const String formEndpoint = 'https://formspree.io/f/mrebjljk';
-        final response = await http.post(
-          Uri.parse(formEndpoint),
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({
-            'name': '${_lastNameController.text} ${_firstNameController.text}'.trim(), // Formspree prefers 'name'
-            'email': _emailController.text,
-            'subject': _subjectController.text,
-            'message': _messageController.text,
-          }),
-        );
-
-        if (response.statusCode != 200) {
-          throw Exception('Failed to send message');
-        }
-
-        // Success
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.successMessage),
-            backgroundColor: kAccentColor,
-          ),
-        );
-        _formKey.currentState!.reset();
-        _firstNameController.clear();
-        _lastNameController.clear();
-        _emailController.clear();
-        _subjectController.clear();
-        _messageController.clear();
-      } catch (e) {
-        // Handle network errors or other exceptions
-        print('Error sending form: $e');
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(
-                  AppLocalizations.of(context)!.errorMessage),
-              backgroundColor: Colors.redAccent),
-        );
-      } finally {
-        setState(() {
-          _isSubmitting = false;
-        });
-      }
-    } else if (_isSubmitting) {
-      // Optionally inform user if they click again while submitting
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.submissionInProgress)),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
         SnackBar(
-            content: Text(AppLocalizations.of(context)!.formError),
-            backgroundColor: Colors.redAccent),
+          content: Text(message),
+          width: 420,
+          backgroundColor: isError ? const Color(0xFFBE5A4A) : palette.ink,
+        ),
       );
-    }
   }
 
-  Widget _buildFormField({
-    required TextEditingController controller,
-    required String subLabel,
-    String? Function(String?)? validator,
-    int maxLines = 1,
-    TextInputType keyboardType = TextInputType.text,
-  }) {
-    return Container(
-      padding: EdgeInsets.all(32.0),
-      decoration: BoxDecoration(
-        // color: kBackgroundColor,
-          borderRadius: BorderRadius.circular(20.0),
-          border: Border.all(
-            color: Colors.grey.shade300,
-            width: 1.0,
-          ),
-          boxShadow: [
-            BoxShadow(color: Colors.grey.withOpacity(0.1),
-              spreadRadius: 5,
-              blurRadius: 7,
-              offset: Offset(0, 3),
-            )
-          ]
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(subLabel,
-              style: TextStyle( fontSize: 14)),
-          const SizedBox(height: 6),
-          TextFormField(
-            controller: controller,
-            validator: validator,
-            maxLines: maxLines,
-            keyboardType: keyboardType,
-            style: const TextStyle(color: kFormFieldTextColor, fontSize: 16),
-            decoration: InputDecoration(
-              filled: true,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(4.0),
-                borderSide: BorderSide.none,
-              ),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              errorStyle: const TextStyle(color: kAccentColor, fontSize: 12),
-            ),
-          ),
-        ],
-      ),
-    );
+  Future<void> _submitForm() async {
+    final l10n = AppLocalizations.of(context);
+
+    if (_isSubmitting) {
+      _showMessage(l10n.submissionInProgress);
+      return;
+    }
+
+    if (!_formKey.currentState!.validate()) {
+      _showMessage(l10n.formError, isError: true);
+      return;
+    }
+
+    setState(() => _isSubmitting = true);
+
+    try {
+      const String formEndpoint = 'https://formspree.io/f/mrebjljk';
+      final response = await http.post(
+        Uri.parse(formEndpoint),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'name':
+              '${_lastNameController.text} ${_firstNameController.text}'.trim(),
+          'email': _emailController.text,
+          'subject': _subjectController.text,
+          'message': _messageController.text,
+        }),
+      );
+
+      if (response.statusCode != 200) {
+        throw Exception('Failed to send message');
+      }
+
+      if (!mounted) return;
+      _showMessage(l10n.successMessage);
+      _formKey.currentState!.reset();
+      _firstNameController.clear();
+      _lastNameController.clear();
+      _emailController.clear();
+      _subjectController.clear();
+      _messageController.clear();
+    } catch (_) {
+      if (!mounted) return;
+      _showMessage(l10n.errorMessage, isError: true);
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    bool isSmallScreen = MediaQuery.of(context).size.width < 600;
+    final l10n = AppLocalizations.of(context);
+    final isMobile = context.isMobile;
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(
-          vertical: 20.0, horizontal: isSmallScreen ? 0 : 20.0),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              AppLocalizations.of(context)!.contactFormDescription,
-              style: textTheme.titleLarge?.copyWith(
-                fontSize: isSmallScreen ? 16 : 18,
-                height: 1.6,
-              ),
-            ),
-            const SizedBox(height: 30),
-
-            // Name Fields
-            Text(AppLocalizations.of(context)!.nameRequired,
-                style: textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 10),
-
-            _buildFormField(
-              controller: _lastNameController,
-              subLabel: AppLocalizations.of(context)!.yourName,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return AppLocalizations.of(context)!.enterNameError;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 24),
-
-            // Email Field
-            Text(AppLocalizations.of(context)!.emailRequired,
-                style: textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 10),
-            _buildFormField(
-              controller: _emailController,
-              subLabel: '', // Main label is enough
-              keyboardType: TextInputType.emailAddress,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return AppLocalizations.of(context)!.enterEmailError;
-                }
-                if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                  return AppLocalizations.of(context)!.enterValidEmailError;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 24),
-
-            // Message Field
-            Text(AppLocalizations.of(context)!.messageRequired,
-                style: textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 10),
-            _buildFormField(
-              controller: _messageController,
-              subLabel: '', // Main label is enough
-              maxLines: 6,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return AppLocalizations.of(context)!.enterMessageError;
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 40),
-
-            // Submit Button
-            Align(
-              alignment: Alignment.centerLeft,
-              child: ElevatedButton(
-                onPressed: _isSubmitting ? null : _submitForm,
-                style: ElevatedButton.styleFrom(
-                    disabledBackgroundColor:
-                        kButtonBackgroundColor.withOpacity(0.5)),
-                child: _isSubmitting
-                    ? SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation(kButtonTextColor),
-                        ),
-                      )
-                    : Text(AppLocalizations.of(context)!.submitButton),
-              ),
-            ),
-            const SizedBox(height: 20), // Extra space at bottom
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PageHeading(
+          eyebrow: 'Say hello',
+          title: l10n.workWithUs,
+          lead: l10n.contactFormDescription,
         ),
-      ),
+        SizedBox(height: isMobile ? AppSpacing.xl : AppSpacing.xxl),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 620),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _FormField(
+                  label: l10n.nameRequired,
+                  controller: _lastNameController,
+                  hint: l10n.yourName,
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? l10n.enterNameError
+                      : null,
+                ),
+                const SizedBox(height: AppSpacing.lg + 4),
+                _FormField(
+                  label: l10n.emailRequired,
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return l10n.enterEmailError;
+                    }
+                    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                      return l10n.enterValidEmailError;
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.lg + 4),
+                _FormField(
+                  label: l10n.messageRequired,
+                  controller: _messageController,
+                  maxLines: 6,
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? l10n.enterMessageError
+                      : null,
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                ElevatedButton(
+                  onPressed: _isSubmitting ? null : _submitForm,
+                  child: _isSubmitting
+                      ? SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 1.8,
+                            valueColor: AlwaysStoppedAnimation(
+                              context.palette.background,
+                            ),
+                          ),
+                        )
+                      : Text(l10n.submitButton),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FormField extends StatelessWidget {
+  const _FormField({
+    required this.label,
+    required this.controller,
+    this.hint,
+    this.validator,
+    this.maxLines = 1,
+    this.keyboardType = TextInputType.text,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String? hint;
+  final String? Function(String?)? validator;
+  final int maxLines;
+  final TextInputType keyboardType;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: textTheme.titleMedium),
+        const SizedBox(height: AppSpacing.sm + 2),
+        TextFormField(
+          controller: controller,
+          validator: validator,
+          maxLines: maxLines,
+          keyboardType: keyboardType,
+          cursorColor: context.palette.accent,
+          style: textTheme.bodyMedium?.copyWith(color: context.palette.ink),
+          decoration: InputDecoration(hintText: hint),
+        ),
+      ],
     );
   }
 }

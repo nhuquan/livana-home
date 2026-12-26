@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:livana/data/products.dart';
 import 'package:livana/l10n/app_localizations.dart';
 import 'package:livana/model/product.dart';
+import 'package:livana/theme/app_theme.dart';
+import 'package:livana/widgets/layout.dart';
 
 class OurWorkScreen extends StatefulWidget {
   const OurWorkScreen({super.key});
@@ -11,239 +13,197 @@ class OurWorkScreen extends StatefulWidget {
 }
 
 class _OurWorkScreenState extends State<OurWorkScreen> {
-  String _selectedCategory = 'app'; // 'app' or 'game'
+  String _selectedCategory = 'app';
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final textTheme = Theme.of(context).textTheme;
-    bool isSmallScreen = MediaQuery.of(context).size.width < 768;
+    final isMobile = context.isMobile;
 
     final filteredItems =
         allProducts.where((item) => item.type == _selectedCategory).toList();
 
     return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween, // Push CTA to bottom
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Flexible(
-          flex: 2,
-          // Allows the work items grid/row to take available space
-          child: SingleChildScrollView(
-            // In case there are many items
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (isSmallScreen)
-                  Text(
-                    // Title only on small screens above cards
-                    AppLocalizations.of(context)!.ourWork,
-                    style: textTheme.displayMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      fontSize: isSmallScreen ? 36 : 48,
-                    ),
-                  ),
-                if (isSmallScreen) const SizedBox(height: 30),
-
-                // Tab Selection Logic
-                Container(
-                  margin: const EdgeInsets.only(bottom: 30),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      _buildTabButton(
-                          context, AppLocalizations.of(context)!.apps, 'app'),
-                      const SizedBox(width: 20),
-                      _buildTabButton(
-                          context, AppLocalizations.of(context)!.games, 'game'),
-                    ],
-                  ),
-                ),
-
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    int crossAxisCount;
-                    double childAspectRatio;
-
-                    if (constraints.maxWidth < 600) {
-                      crossAxisCount = 2; // Mobile
-                      childAspectRatio =
-                          0.65; // Taller cards for mobile to avoid overflow
-                    } else if (constraints.maxWidth < 1200) {
-                      crossAxisCount = 4; // Tablet
-                      childAspectRatio = 0.70;
-                    } else {
-                      crossAxisCount = 6; // Big screen
-                      childAspectRatio = 0.75;
-                    }
-
-                    return GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: crossAxisCount,
-                        crossAxisSpacing: 16,
-                        mainAxisSpacing: 16,
-                        childAspectRatio: childAspectRatio,
-                      ),
-                      itemCount: filteredItems.length,
-                      itemBuilder: (context, index) {
-                        final item = filteredItems[index];
-                        return _WorkItemCard(
-                          product: item,
-                          isSmall: constraints.maxWidth < 600,
-                        );
-                      },
-                    );
-                  },
-                ),
-                const SizedBox(height: 40),
-                Text(
-                  AppLocalizations.of(context)!.letsBuildSomething,
-                  style: textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    fontSize: isSmallScreen ? 18 : 32,
-                  ),
-                ),
-                SizedBox(height: isSmallScreen ? 10 : 20),
-                ElevatedButton(
-                  onPressed: () {
-                    Navigator.pushNamed(context, '/contact');
-                  },
-                  child: Text(AppLocalizations.of(context)!.contactUsButton),
-                ),
-              ],
+      children: [
+        PageHeading(eyebrow: 'Selected work', title: l10n.ourWork),
+        SizedBox(height: isMobile ? AppSpacing.xl : AppSpacing.xl + 8),
+        Row(
+          children: [
+            _CategoryTab(
+              label: l10n.apps,
+              selected: _selectedCategory == 'app',
+              onTap: () => setState(() => _selectedCategory = 'app'),
             ),
-          ),
+            const SizedBox(width: AppSpacing.sm),
+            _CategoryTab(
+              label: l10n.games,
+              selected: _selectedCategory == 'game',
+              onTap: () => setState(() => _selectedCategory = 'game'),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final crossAxisCount = constraints.maxWidth < 560
+                ? 2
+                : constraints.maxWidth < 900
+                    ? 3
+                    : 4;
+
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: crossAxisCount,
+                crossAxisSpacing: AppSpacing.lg,
+                mainAxisSpacing: AppSpacing.lg,
+                childAspectRatio: 0.74,
+              ),
+              itemCount: filteredItems.length,
+              itemBuilder: (context, index) =>
+                  _WorkItemCard(product: filteredItems[index]),
+            );
+          },
+        ),
+        SizedBox(height: isMobile ? AppSpacing.xxl : AppSpacing.xxxl),
+        const Hairline(),
+        const SizedBox(height: AppSpacing.xl),
+        Text(
+          l10n.letsBuildSomething,
+          style: isMobile ? textTheme.headlineSmall : textTheme.headlineMedium,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        ElevatedButton(
+          onPressed: () => Navigator.pushNamed(context, '/contact'),
+          child: Text(l10n.contactUsButton),
         ),
       ],
     );
   }
+}
 
-  Widget _buildTabButton(BuildContext context, String title, String key) {
-    final bool isSelected = _selectedCategory == key;
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final activeColor = isDarkMode ? Colors.white : Colors.black;
-    final inactiveColor = Colors.grey;
+class _CategoryTab extends StatelessWidget {
+  const _CategoryTab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
-    return InkWell(
-      onTap: () {
-        setState(() {
-          _selectedCategory = key;
-        });
-      },
-      child: Column(
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              color: isSelected ? activeColor : inactiveColor,
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
+          decoration: BoxDecoration(
+            color: selected ? palette.ink : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(
+              color: selected ? palette.ink : palette.hairline,
             ),
           ),
-          const SizedBox(height: 4),
-          if (isSelected)
-            Container(
-              height: 2,
-              width: 30, // Fixed width underline
-              color: activeColor,
-            )
-          else
-            Container(
-              height: 2,
-              width: 30, // Fixed width underline
-              color: Colors.transparent,
-            ),
-        ],
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  fontSize: 14,
+                  color: selected ? palette.background : palette.inkMuted,
+                ),
+          ),
+        ),
       ),
     );
   }
 }
 
 class _WorkItemCard extends StatelessWidget {
-  final Product product;
-  final bool isSmall;
+  const _WorkItemCard({required this.product});
 
-  const _WorkItemCard({
-    required this.product,
-    this.isSmall = false,
-  });
+  final Product product;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: Colors.grey[900], // Placeholder color
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: InkWell(
-        onTap: () {
-          Navigator.pushNamed(context, '/products/${product.id}');
-        },
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              flex: 5, // Give image slightly more space
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Container(
-                    color: Colors.grey[800],
-                    alignment: Alignment.center,
-                    child: Icon(Icons.image_outlined,
-                        size: 50, color: Colors.grey[600]),
-                  ),
-                  Image.asset(product.imagePath, fit: BoxFit.cover),
-                ],
-              ),
+    final palette = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+
+    return HoverScale(
+      onTap: () => Navigator.pushNamed(context, '/products/${product.id}'),
+      builder: (context, hovered) {
+        return AnimatedContainer(
+          duration: AppMotion.base,
+          curve: AppMotion.curve,
+          decoration: BoxDecoration(
+            color: palette.surface,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(
+              color: hovered ? palette.accent : palette.hairline,
             ),
-            Expanded(
-                flex: 4, // More text space
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                flex: 6,
                 child: Container(
-                  padding: const EdgeInsets.all(12.0),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Colors.grey[900]!, Colors.grey[850]!],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
+                  color: palette.surfaceMuted,
+                  child: Image.asset(
+                    product.imagePath,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Center(
+                      child: Icon(
+                        Icons.image_outlined,
+                        size: 28,
+                        color: palette.inkFaint,
+                      ),
                     ),
                   ),
+                ),
+              ),
+              Expanded(
+                flex: 5,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment:
-                        MainAxisAlignment.start, // Top align text
                     children: [
                       Text(
                         product.title,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: isSmall
-                              ? 15
-                              : 18, // Slightly smaller text on mobile
-                          fontWeight: FontWeight.bold,
-                        ),
-                        maxLines: 2, // Allow title to wrap
+                        style: textTheme.titleMedium,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs + 2),
                       Flexible(
-                        // Use Flexible instead of fixed height/text constraints
                         child: Text(
                           product.description,
-                          style: TextStyle(
-                            color: Colors.grey[400],
-                            fontSize: isSmall ? 11 : 12,
+                          style: textTheme.bodyMedium?.copyWith(
+                            fontSize: 13,
+                            height: 1.5,
                           ),
-                          maxLines: 4, // Allow more lines for description
+                          maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
                   ),
-                )),
-          ],
-        ),
-      ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
