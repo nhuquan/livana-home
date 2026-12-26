@@ -220,27 +220,38 @@ class SiteFooter extends StatelessWidget {
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
 
+    final labelStyle =
+        textTheme.bodyMedium?.copyWith(fontSize: 13, color: palette.inkFaint);
+
     return Column(
       children: [
         const Hairline(),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg + 4),
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            runSpacing: AppSpacing.sm,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                'Livana Company Limited',
-                style: textTheme.bodyMedium
-                    ?.copyWith(fontSize: 13, color: palette.inkFaint),
-              ),
-              Text(
-                'Crafted in Vietnam',
-                style: textTheme.bodyMedium
-                    ?.copyWith(fontSize: 13, color: palette.inkFaint),
-              ),
-            ],
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final stacked = constraints.maxWidth < AppBreakpoints.mobile;
+              final items = [
+                Text('Livana Company Limited', style: labelStyle),
+                Text('Crafted in Vietnam', style: labelStyle),
+              ];
+
+              if (stacked) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    items[0],
+                    const SizedBox(height: AppSpacing.sm),
+                    items[1],
+                  ],
+                );
+              }
+
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: items,
+              );
+            },
           ),
         ),
       ],
