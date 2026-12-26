@@ -123,7 +123,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactFormDescription =>
-      'Please use the form below to request a quote for a project, inquire about a collaboration, or simply say hello.';
+      'Prefer a conversation? Reach us directly by email, phone, Zalo, or WhatsApp.';
+
+  @override
+  String get contactPhoneLabel => 'Phone';
 
   @override
   String get nameRequired => 'Name (required)';

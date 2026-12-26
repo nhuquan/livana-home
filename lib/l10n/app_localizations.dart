@@ -305,8 +305,14 @@ abstract class AppLocalizations {
   /// No description provided for @contactFormDescription.
   ///
   /// In en, this message translates to:
-  /// **'Please use the form below to request a quote for a project, inquire about a collaboration, or simply say hello.'**
+  /// **'Prefer a conversation? Reach us directly by email, phone, Zalo, or WhatsApp.'**
   String get contactFormDescription;
+
+  /// No description provided for @contactPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get contactPhoneLabel;
 
   /// No description provided for @nameRequired.
   ///

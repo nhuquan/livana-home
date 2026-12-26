@@ -122,7 +122,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get contactFormDescription =>
-      'Hãy sử dụng biểu mẫu bên dưới để yêu cầu báo giá dự án, hợp tác hoặc đơn giản là gửi lời chào.';
+      'Thích trò chuyện trực tiếp hơn? Hãy liên hệ với chúng tôi qua email, điện thoại, Zalo hoặc WhatsApp.';
+
+  @override
+  String get contactPhoneLabel => 'Điện thoại';
 
   @override
   String get nameRequired => 'Tên (bắt buộc)';

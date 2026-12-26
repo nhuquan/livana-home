@@ -1,104 +1,50 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:livana/l10n/app_localizations.dart';
 import 'package:livana/theme/app_theme.dart';
 import 'package:livana/widgets/layout.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-class ContactFormScreen extends StatefulWidget {
+class ContactFormScreen extends StatelessWidget {
   const ContactFormScreen({super.key});
 
-  @override
-  State<ContactFormScreen> createState() => _ContactFormScreenState();
-}
-
-class _ContactFormScreenState extends State<ContactFormScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _firstNameController = TextEditingController();
-  final _lastNameController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _subjectController = TextEditingController();
-  final _messageController = TextEditingController();
-  bool _isSubmitting = false;
-
-  @override
-  void dispose() {
-    _firstNameController.dispose();
-    _lastNameController.dispose();
-    _emailController.dispose();
-    _subjectController.dispose();
-    _messageController.dispose();
-    super.dispose();
-  }
-
-  void _showMessage(String message, {bool isError = false}) {
-    final palette = context.palette;
-
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          width: 420,
-          backgroundColor: isError ? const Color(0xFFBE5A4A) : palette.ink,
-        ),
-      );
-  }
-
-  Future<void> _submitForm() async {
-    final l10n = AppLocalizations.of(context);
-
-    if (_isSubmitting) {
-      _showMessage(l10n.submissionInProgress);
-      return;
-    }
-
-    if (!_formKey.currentState!.validate()) {
-      _showMessage(l10n.formError, isError: true);
-      return;
-    }
-
-    setState(() => _isSubmitting = true);
-
-    try {
-      const String formEndpoint = 'https://formspree.io/f/mrebjljk';
-      final response = await http.post(
-        Uri.parse(formEndpoint),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'name':
-              '${_lastNameController.text} ${_firstNameController.text}'.trim(),
-          'email': _emailController.text,
-          'subject': _subjectController.text,
-          'message': _messageController.text,
-        }),
-      );
-
-      if (response.statusCode != 200) {
-        throw Exception('Failed to send message');
-      }
-
-      if (!mounted) return;
-      _showMessage(l10n.successMessage);
-      _formKey.currentState!.reset();
-      _firstNameController.clear();
-      _lastNameController.clear();
-      _emailController.clear();
-      _subjectController.clear();
-      _messageController.clear();
-    } catch (_) {
-      if (!mounted) return;
-      _showMessage(l10n.errorMessage, isError: true);
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
-    }
-  }
+  static const String _email = 'quan@livana.vn';
+  static const String _phoneDisplay = '0981 682 904';
+  static const String _phoneIntl = '84981682904';
+  static const String _phoneLocal = '0981682904';
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isMobile = context.isMobile;
+
+    final methods = <_ContactMethod>[
+      _ContactMethod(
+        icon: Icons.mail_outline_rounded,
+        label: 'Email',
+        value: _email,
+        uri: Uri(scheme: 'mailto', path: _email),
+      ),
+      _ContactMethod(
+        icon: Icons.phone_outlined,
+        label: l10n.contactPhoneLabel,
+        value: _phoneDisplay,
+        uri: Uri(scheme: 'tel', path: '+$_phoneIntl'),
+      ),
+      _ContactMethod(
+        icon: Icons.chat_bubble_outline_rounded,
+        label: 'Zalo',
+        value: _phoneDisplay,
+        uri: Uri.parse('https://zalo.me/$_phoneLocal'),
+        external: true,
+      ),
+      _ContactMethod(
+        icon: Icons.sms_outlined,
+        label: 'WhatsApp',
+        value: _phoneDisplay,
+        uri: Uri.parse('https://wa.me/$_phoneIntl'),
+        external: true,
+      ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,62 +56,13 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
         ),
         SizedBox(height: isMobile ? AppSpacing.xl : AppSpacing.xxl),
         ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 620),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _FormField(
-                  label: l10n.nameRequired,
-                  controller: _lastNameController,
-                  hint: l10n.yourName,
-                  validator: (value) => value == null || value.trim().isEmpty
-                      ? l10n.enterNameError
-                      : null,
-                ),
-                const SizedBox(height: AppSpacing.lg + 4),
-                _FormField(
-                  label: l10n.emailRequired,
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return l10n.enterEmailError;
-                    }
-                    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                      return l10n.enterValidEmailError;
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: AppSpacing.lg + 4),
-                _FormField(
-                  label: l10n.messageRequired,
-                  controller: _messageController,
-                  maxLines: 6,
-                  validator: (value) => value == null || value.trim().isEmpty
-                      ? l10n.enterMessageError
-                      : null,
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                ElevatedButton(
-                  onPressed: _isSubmitting ? null : _submitForm,
-                  child: _isSubmitting
-                      ? SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 1.8,
-                            valueColor: AlwaysStoppedAnimation(
-                              context.palette.background,
-                            ),
-                          ),
-                        )
-                      : Text(l10n.submitButton),
-                ),
-              ],
-            ),
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Hairline(),
+              for (final method in methods) _ContactRow(method: method),
+            ],
           ),
         ),
       ],
@@ -173,42 +70,118 @@ class _ContactFormScreenState extends State<ContactFormScreen> {
   }
 }
 
-class _FormField extends StatelessWidget {
-  const _FormField({
+class _ContactMethod {
+  const _ContactMethod({
+    required this.icon,
     required this.label,
-    required this.controller,
-    this.hint,
-    this.validator,
-    this.maxLines = 1,
-    this.keyboardType = TextInputType.text,
+    required this.value,
+    required this.uri,
+    this.external = false,
   });
 
+  final IconData icon;
   final String label;
-  final TextEditingController controller;
-  final String? hint;
-  final String? Function(String?)? validator;
-  final int maxLines;
-  final TextInputType keyboardType;
+  final String value;
+  final Uri uri;
+  final bool external;
+}
+
+class _ContactRow extends StatefulWidget {
+  const _ContactRow({required this.method});
+
+  final _ContactMethod method;
+
+  @override
+  State<_ContactRow> createState() => _ContactRowState();
+}
+
+class _ContactRowState extends State<_ContactRow> {
+  bool _hovered = false;
+
+  Future<void> _open() async {
+    final uri = widget.method.uri;
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(
+        uri,
+        mode: widget.method.external
+            ? LaunchMode.externalApplication
+            : LaunchMode.platformDefault,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
+    final method = widget.method;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: textTheme.titleMedium),
-        const SizedBox(height: AppSpacing.sm + 2),
-        TextFormField(
-          controller: controller,
-          validator: validator,
-          maxLines: maxLines,
-          keyboardType: keyboardType,
-          cursorColor: context.palette.accent,
-          style: textTheme.bodyMedium?.copyWith(color: context.palette.ink),
-          decoration: InputDecoration(hintText: hint),
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: _open,
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.curve,
+          padding: EdgeInsets.symmetric(
+            horizontal: _hovered ? AppSpacing.md : 0,
+            vertical: AppSpacing.lg,
+          ),
+          decoration: BoxDecoration(
+            color: _hovered ? palette.surfaceMuted : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border(
+              bottom: BorderSide(
+                color: _hovered ? Colors.transparent : palette.hairline,
+              ),
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                method.icon,
+                size: 20,
+                color: _hovered ? palette.accent : palette.inkMuted,
+              ),
+              const SizedBox(width: AppSpacing.md + 2),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(method.label, style: textTheme.labelSmall),
+                    const SizedBox(height: 3),
+                    Text(
+                      method.value,
+                      style: textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              AnimatedSlide(
+                duration: AppMotion.fast,
+                curve: AppMotion.curve,
+                offset: _hovered ? Offset.zero : const Offset(-0.25, 0),
+                child: AnimatedOpacity(
+                  duration: AppMotion.fast,
+                  opacity: _hovered ? 1 : 0.35,
+                  child: Icon(
+                    method.external
+                        ? Icons.arrow_outward_rounded
+                        : Icons.arrow_forward_rounded,
+                    size: 18,
+                    color: _hovered ? palette.accent : palette.inkFaint,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-      ],
+      ),
     );
   }
 }
