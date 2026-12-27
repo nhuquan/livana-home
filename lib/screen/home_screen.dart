@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:livana/l10n/app_localizations.dart';
+import 'package:livana/screen/services_section.dart';
 import 'package:livana/theme/app_theme.dart';
 import 'package:livana/widgets/layout.dart';
 
@@ -64,6 +65,10 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
         ),
+        SizedBox(height: isMobile ? AppSpacing.xxl : AppSpacing.xxxl),
+        const Hairline(),
+        SizedBox(height: isMobile ? AppSpacing.xl : AppSpacing.xxl),
+        const ServicesSection(),
         SizedBox(height: isMobile ? AppSpacing.xl : AppSpacing.xxl),
         Wrap(
           spacing: AppSpacing.xl,

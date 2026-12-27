@@ -149,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @servicesDescription.
   ///
   /// In en, this message translates to:
-  /// **'Livana is a full-service software company that helps companies to face the challenge in their digital transformation journey. Our expertise is in working directly with our client as an extension of their team to support rapid growth and help bring projects to life.'**
+  /// **'Livana specializes in applied AI and the Forward Deployed Engineer model. We put senior engineers directly inside your team to turn AI into software that works in production — speeding up your digital transformation and cutting costs effectively.'**
   String get servicesDescription;
 
   /// No description provided for @serviceSoftwareDelivery.
@@ -409,6 +409,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Games'**
   String get games;
+
+  /// No description provided for @servicesHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied AI, shipped by engineers inside your team.'**
+  String get servicesHeadline;
+
+  /// No description provided for @pillarAppliedAITitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied AI'**
+  String get pillarAppliedAITitle;
+
+  /// No description provided for @pillarAppliedAIBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We turn today\'s AI models into software that solves real problems — automating manual work, making sense of your data, and building AI features your customers actually use. No research projects or slideware: AI that runs in production and earns its keep.'**
+  String get pillarAppliedAIBody;
+
+  /// No description provided for @pillarFDETitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward Deployed Engineer'**
+  String get pillarFDETitle;
+
+  /// No description provided for @pillarFDEBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A Forward Deployed Engineer works inside your team, not at arm\'s length. We sit with your people, learn your business, and build alongside you — moving from idea to shipped software fast, without the distance and overhead of traditional outsourcing.'**
+  String get pillarFDEBody;
+
+  /// No description provided for @outcomeSpeedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accelerate digital transformation'**
+  String get outcomeSpeedTitle;
+
+  /// No description provided for @outcomeSpeedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Go from plan to production in weeks, not quarters, with a team that already knows how to ship.'**
+  String get outcomeSpeedBody;
+
+  /// No description provided for @outcomeCostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut cost effectively'**
+  String get outcomeCostTitle;
+
+  /// No description provided for @outcomeCostBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One embedded team replaces layers of vendors and rework — you pay for outcomes, not coordination.'**
+  String get outcomeCostBody;
+
+  /// No description provided for @servicesFoundationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Still part of what we do'**
+  String get servicesFoundationTitle;
+
+  /// No description provided for @servicesFoundationLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Beyond AI, we remain a full-service software team. The classic engagements are still here whenever you need them.'**
+  String get servicesFoundationLead;
 }
 
 class _AppLocalizationsDelegate

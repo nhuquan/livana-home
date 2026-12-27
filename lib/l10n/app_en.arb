@@ -7,7 +7,7 @@
   "homeValues": "The Buddha taught that real success comes from earning your living honestly, peacefully, and without harming others.\n\nAt Livana Software, we understand that in the modern world, technology is often driven by money. While money is important, it should not be the only motivation. Hence, we have deliberately chosen to focus our time and energy on building things that truly matter. Our aim is to create products and services that have a meaningful and positive impact on both people's lives and the society. We believe that real value is created from good deeds and we are rewarded enough simply by doing them.",
   "chatWithUs": "Chat with us",
   "contactNumberSnackBar": "SMS / Zalo / Whatsapp: (+84) 981-682-904",
-  "servicesDescription": "Livana is a full-service software company that helps companies to face the challenge in their digital transformation journey. Our expertise is in working directly with our client as an extension of their team to support rapid growth and help bring projects to life.",
+  "servicesDescription": "Livana specializes in applied AI and the Forward Deployed Engineer model. We put senior engineers directly inside your team to turn AI into software that works in production — speeding up your digital transformation and cutting costs effectively.",
   "serviceSoftwareDelivery": "Software delivery",
   "serviceMobile": "Mobile",
   "serviceWeb": "Web",
@@ -50,5 +50,16 @@
   "submissionInProgress": "Submission in progress...",
   "formError": "Please correct the errors in the form.",
   "apps": "Apps",
-  "games": "Games"
+  "games": "Games",
+  "servicesHeadline": "Applied AI, shipped by engineers inside your team.",
+  "pillarAppliedAITitle": "Applied AI",
+  "pillarAppliedAIBody": "We turn today's AI models into software that solves real problems — automating manual work, making sense of your data, and building AI features your customers actually use. No research projects or slideware: AI that runs in production and earns its keep.",
+  "pillarFDETitle": "Forward Deployed Engineer",
+  "pillarFDEBody": "A Forward Deployed Engineer works inside your team, not at arm's length. We sit with your people, learn your business, and build alongside you — moving from idea to shipped software fast, without the distance and overhead of traditional outsourcing.",
+  "outcomeSpeedTitle": "Accelerate digital transformation",
+  "outcomeSpeedBody": "Go from plan to production in weeks, not quarters, with a team that already knows how to ship.",
+  "outcomeCostTitle": "Cut cost effectively",
+  "outcomeCostBody": "One embedded team replaces layers of vendors and rework — you pay for outcomes, not coordination.",
+  "servicesFoundationTitle": "Still part of what we do",
+  "servicesFoundationLead": "Beyond AI, we remain a full-service software team. The classic engagements are still here whenever you need them."
 }

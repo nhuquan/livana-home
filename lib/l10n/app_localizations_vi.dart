@@ -36,7 +36,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get servicesDescription =>
-      'Livana là công ty phần mềm cung cấp dịch vụ toàn diện giúp các công ty đối mặt với thách thức trong hành trình chuyển đổi số. Chuyên môn của chúng tôi là làm việc trực tiếp với khách hàng như một phần mở rộng để hỗ trợ tăng trưởng nhanh chóng và giúp hiện thực hóa các dự án phức tạp.';
+      'Livana chuyên về AI ứng dụng và mô hình Forward Deployed Engineer. Chúng tôi đưa kỹ sư giàu kinh nghiệm vào trực tiếp đội ngũ của bạn để biến AI thành phần mềm vận hành thực sự — giúp đẩy nhanh quá trình chuyển đổi số và tối ưu chi phí hiệu quả.';
 
   @override
   String get serviceSoftwareDelivery => 'Phát triển phần mềm';
@@ -175,4 +175,43 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get games => 'Trò chơi';
+
+  @override
+  String get servicesHeadline =>
+      'AI ứng dụng, triển khai bởi kỹ sư FDE ngay trong đội ngũ của bạn.';
+
+  @override
+  String get pillarAppliedAITitle => 'AI ứng dụng';
+
+  @override
+  String get pillarAppliedAIBody =>
+      'Chúng tôi biến các mô hình AI hiện nay thành phần mềm giải quyết vấn đề thật — tự động hóa công việc thủ công, khai thác giá trị từ dữ liệu của bạn, và xây dựng những tính năng AI mà khách hàng thực sự sử dụng. Không phải dự án nghiên cứu hay slide trình bày: AI chạy thật trong môi trường vận hành và mang lại giá trị xứng đáng.';
+
+  @override
+  String get pillarFDETitle => 'Forward Deployed Engineer';
+
+  @override
+  String get pillarFDEBody =>
+      'Forward Deployed Engineer là kỹ sư làm việc ngay bên trong đội ngũ của bạn, không phải từ xa. Chúng tôi ngồi cùng con người của bạn, hiểu rõ nghiệp vụ, và xây dựng song hành — đi từ ý tưởng đến phần mềm hoàn thiện thật nhanh, không có khoảng cách và chi phí cồng kềnh của mô hình outsourcing truyền thống.';
+
+  @override
+  String get outcomeSpeedTitle => 'Đẩy nhanh chuyển đổi số';
+
+  @override
+  String get outcomeSpeedBody =>
+      'Đi từ kế hoạch đến vận hành trong vài tuần thay vì vài quý, với đội ngũ đã quen triển khai thực tế.';
+
+  @override
+  String get outcomeCostTitle => 'Tối ưu chi phí hiệu quả';
+
+  @override
+  String get outcomeCostBody =>
+      'Một đội ngũ tích hợp thay cho nhiều lớp nhà cung cấp và việc làm lại — bạn trả cho kết quả, không phải cho việc điều phối.';
+
+  @override
+  String get servicesFoundationTitle => 'Dịch vụ nền tảng vẫn luôn sẵn sàng';
+
+  @override
+  String get servicesFoundationLead =>
+      'Bên cạnh AI, chúng tôi vẫn là một đội ngũ phần mềm toàn diện. Các dịch vụ truyền thống luôn sẵn sàng bất cứ khi nào bạn cần.';
 }

@@ -36,7 +36,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get servicesDescription =>
-      'Livana is a full-service software company that helps companies to face the challenge in their digital transformation journey. Our expertise is in working directly with our client as an extension of their team to support rapid growth and help bring projects to life.';
+      'Livana specializes in applied AI and the Forward Deployed Engineer model. We put senior engineers directly inside your team to turn AI into software that works in production — speeding up your digital transformation and cutting costs effectively.';
 
   @override
   String get serviceSoftwareDelivery => 'Software delivery';
@@ -176,4 +176,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get games => 'Games';
+
+  @override
+  String get servicesHeadline =>
+      'Applied AI, shipped by engineers inside your team.';
+
+  @override
+  String get pillarAppliedAITitle => 'Applied AI';
+
+  @override
+  String get pillarAppliedAIBody =>
+      'We turn today\'s AI models into software that solves real problems — automating manual work, making sense of your data, and building AI features your customers actually use. No research projects or slideware: AI that runs in production and earns its keep.';
+
+  @override
+  String get pillarFDETitle => 'Forward Deployed Engineer';
+
+  @override
+  String get pillarFDEBody =>
+      'A Forward Deployed Engineer works inside your team, not at arm\'s length. We sit with your people, learn your business, and build alongside you — moving from idea to shipped software fast, without the distance and overhead of traditional outsourcing.';
+
+  @override
+  String get outcomeSpeedTitle => 'Accelerate digital transformation';
+
+  @override
+  String get outcomeSpeedBody =>
+      'Go from plan to production in weeks, not quarters, with a team that already knows how to ship.';
+
+  @override
+  String get outcomeCostTitle => 'Cut cost effectively';
+
+  @override
+  String get outcomeCostBody =>
+      'One embedded team replaces layers of vendors and rework — you pay for outcomes, not coordination.';
+
+  @override
+  String get servicesFoundationTitle => 'Still part of what we do';
+
+  @override
+  String get servicesFoundationLead =>
+      'Beyond AI, we remain a full-service software team. The classic engagements are still here whenever you need them.';
 }

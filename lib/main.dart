@@ -6,7 +6,6 @@ import 'package:livana/screen/home_screen.dart';
 import 'package:livana/screen/privacy_policy_screen.dart';
 import 'package:livana/screen/product_detail_screen.dart';
 import 'package:livana/screen/product_screen.dart';
-import 'package:livana/screen/services_screen.dart';
 import 'package:livana/theme/app_theme.dart';
 import 'package:livana/widgets/layout.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -123,9 +122,6 @@ class MyApp extends StatelessWidget {
         String currentRoute = settings.name ?? '/';
 
         switch (currentRoute) {
-          case '/services':
-            body = const ServicesScreen();
-            break;
           case '/product':
             body = const OurWorkScreen();
             break;
@@ -256,11 +252,6 @@ class ResponsiveAppBar extends StatelessWidget implements PreferredSizeWidget {
                     _NavItem(
                       label: AppLocalizations.of(context).home,
                       route: '/',
-                      currentRoute: currentRoute,
-                    ),
-                    _NavItem(
-                      label: AppLocalizations.of(context).ourServices,
-                      route: '/services',
                       currentRoute: currentRoute,
                     ),
                     _NavItem(
@@ -523,11 +514,6 @@ class FullScreenMenu extends StatelessWidget {
                     _MenuLink(
                       label: AppLocalizations.of(context).home,
                       route: '/',
-                      currentRoute: currentRoute,
-                    ),
-                    _MenuLink(
-                      label: AppLocalizations.of(context).ourServices,
-                      route: '/services',
                       currentRoute: currentRoute,
                     ),
                     _MenuLink(
