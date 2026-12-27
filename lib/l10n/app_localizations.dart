@@ -467,7 +467,7 @@ abstract class AppLocalizations {
   /// No description provided for @servicesFoundationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Still part of what we do'**
+  /// **'Services we still provide'**
   String get servicesFoundationTitle;
 
   /// No description provided for @servicesFoundationLead.

@@ -210,7 +210,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'One embedded team replaces layers of vendors and rework — you pay for outcomes, not coordination.';
 
   @override
-  String get servicesFoundationTitle => 'Still part of what we do';
+  String get servicesFoundationTitle => 'Services we still provide';
 
   @override
   String get servicesFoundationLead =>
