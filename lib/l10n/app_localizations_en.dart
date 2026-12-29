@@ -193,7 +193,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pillarFDEBody =>
-      'A Forward Deployed Engineer works inside your team, not at arm\'s length. We sit with your people, learn your business, and build alongside you — moving from idea to shipped software fast, without the distance and overhead of traditional outsourcing.';
+      'A Forward Deployed Engineer is embedded in your team, not kept at a distance. We sit with your people, learn your business, and build alongside you — turning ideas into shipped software fast, without the handoffs and overhead of traditional outsourcing.';
 
   @override
   String get outcomeSpeedTitle => 'Accelerate digital transformation';
