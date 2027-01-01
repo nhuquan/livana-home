@@ -1,0 +1,10 @@
+.fvm
+.dart_tool
+.git
+.idea
+test
+android
+ios
+macos
+linux
+windows
