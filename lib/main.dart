@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:livana/data/products.dart';
 import 'package:livana/screen/contact_screen.dart';
 import 'package:livana/screen/home_screen.dart';
@@ -14,6 +15,9 @@ import 'l10n/app_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Use clean path URLs (/product instead of /#/product) so each route is a
+  // distinct URL that Vercel Web Analytics records as its own page view.
+  usePathUrlStrategy();
   runApp(const ThemeSwitcherWidget());
 }
 
@@ -40,12 +44,11 @@ class _ThemeSwitcherWidgetState extends State<ThemeSwitcherWidget> {
 
     if (!mounted) return;
 
+    // Only honour a previously saved choice. When none exists, leave the
+    // locale null so MaterialApp resolves it from the device/browser language.
     if (languageCode != null) {
       setState(() => _locale = Locale(languageCode));
-      return;
     }
-
-    setState(() => _locale = const Locale('vi'));
   }
 
   void _toggleTheme() {
@@ -66,7 +69,7 @@ class _ThemeSwitcherWidgetState extends State<ThemeSwitcherWidget> {
     return MyApp(
       themeMode: _themeMode,
       toggleTheme: _toggleTheme,
-      locale: _locale ?? const Locale('vi'),
+      locale: _locale,
       setLocale: _setLocale,
     );
   }
@@ -75,7 +78,7 @@ class _ThemeSwitcherWidgetState extends State<ThemeSwitcherWidget> {
 class MyApp extends StatelessWidget {
   final ThemeMode themeMode;
   final VoidCallback toggleTheme;
-  final Locale locale;
+  final Locale? locale;
   final Function(Locale) setLocale;
 
   const MyApp({
@@ -97,6 +100,19 @@ class MyApp extends StatelessWidget {
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      // When no language has been saved, `locale` is null and this callback
+      // resolves the device/browser language against the supported locales,
+      // falling back to English for anything we don't translate.
+      localeResolutionCallback: (deviceLocale, supportedLocales) {
+        if (deviceLocale != null) {
+          for (final supported in supportedLocales) {
+            if (supported.languageCode == deviceLocale.languageCode) {
+              return supported;
+            }
+          }
+        }
+        return const Locale('en');
+      },
       initialRoute: '/',
       onGenerateRoute: (settings) {
         final uri = Uri.parse(settings.name ?? '/');
@@ -166,7 +182,7 @@ class MainScreenScaffold extends StatelessWidget {
   final Widget body;
   final String currentRoute;
   final VoidCallback toggleTheme;
-  final Locale locale;
+  final Locale? locale;
   final Function(Locale) setLocale;
 
   const MainScreenScaffold({
@@ -206,7 +222,7 @@ class MainScreenScaffold extends StatelessWidget {
 class ResponsiveAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String currentRoute;
   final VoidCallback toggleTheme;
-  final Locale locale;
+  final Locale? locale;
   final Function(Locale) setLocale;
 
   const ResponsiveAppBar({
@@ -272,7 +288,7 @@ class ResponsiveAppBar extends StatelessWidget implements PreferredSizeWidget {
                     ),
                     const SizedBox(width: AppSpacing.sm),
                   ],
-                  _LocaleToggle(setLocale: setLocale),
+                  _LocalePicker(setLocale: setLocale),
                   IconButton(
                     onPressed: toggleTheme,
                     tooltip: isDark ? 'Light' : 'Dark',
@@ -416,58 +432,89 @@ class _NavItemState extends State<_NavItem> {
   }
 }
 
-class _LocaleToggle extends StatelessWidget {
-  const _LocaleToggle({required this.setLocale});
+/// A single supported language: the locale code, its short label for the
+/// button, and its name written in its own language for the menu.
+class _LanguageOption {
+  const _LanguageOption(this.code, this.shortLabel, this.nativeName);
+
+  final String code;
+  final String shortLabel;
+  final String nativeName;
+}
+
+const List<_LanguageOption> _languageOptions = [
+  _LanguageOption('en', 'EN', 'English'),
+  _LanguageOption('vi', 'VI', 'Tiếng Việt'),
+  _LanguageOption('ko', 'KO', '한국어'),
+  _LanguageOption('zh', 'ZH', '中文'),
+  _LanguageOption('de', 'DE', 'Deutsch'),
+];
+
+class _LocalePicker extends StatelessWidget {
+  const _LocalePicker({required this.setLocale});
 
   final Function(Locale) setLocale;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final isEnglish = Localizations.localeOf(context).languageCode == 'en';
-
-    return TextButton(
-      onPressed: () => setLocale(Locale(isEnglish ? 'vi' : 'en')),
-      style: TextButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _LocaleLabel(label: 'EN', active: isEnglish),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 5),
-            child: Text(
-              '/',
-              style: TextStyle(color: palette.hairline, fontSize: 13),
-            ),
-          ),
-          _LocaleLabel(label: 'VI', active: !isEnglish),
-        ],
-      ),
+    final current = Localizations.localeOf(context).languageCode;
+    final selected = _languageOptions.firstWhere(
+      (o) => o.code == current,
+      orElse: () => _languageOptions.first,
     );
-  }
-}
 
-class _LocaleLabel extends StatelessWidget {
-  const _LocaleLabel({required this.label, required this.active});
-
-  final String label;
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-
-    return Text(
-      label,
-      style: TextStyle(
-        fontSize: 13,
-        letterSpacing: 0.6,
-        fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-        color: active ? palette.ink : palette.inkFaint,
+    return PopupMenuButton<String>(
+      tooltip: 'Language',
+      position: PopupMenuPosition.under,
+      onSelected: (code) => setLocale(Locale(code)),
+      itemBuilder: (context) => _languageOptions.map((option) {
+        final isActive = option.code == selected.code;
+        return PopupMenuItem<String>(
+          value: option.code,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 18,
+                child: isActive
+                    ? Icon(Icons.check_rounded, size: 16, color: palette.accent)
+                    : null,
+              ),
+              Text(
+                option.nativeName,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+                  color: isActive ? palette.ink : palette.inkMuted,
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              selected.shortLabel,
+              style: TextStyle(
+                fontSize: 13,
+                letterSpacing: 0.6,
+                fontWeight: FontWeight.w600,
+                color: palette.ink,
+              ),
+            ),
+            const SizedBox(width: 2),
+            Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: 18,
+              color: palette.inkMuted,
+            ),
+          ],
+        ),
       ),
     );
   }
